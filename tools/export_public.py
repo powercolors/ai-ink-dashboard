@@ -10,11 +10,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scan_public import scan
 
 ROOT_FILES = ('ai_ink.py', 'deployment.py', 'prepare_native.py', 'VERSION', 'config.example.json',
-              'README.md', 'LICENSE', '.gitignore', 'SECURITY.md')
+              'README.md', 'LICENSE', '.gitignore', 'SECURITY.md', 'SUPPORT.md')
 SERVER_FILES = ('server.py', 'app_config.py', 'task_status.py', 'task_activity.py', 'zcode_resets.py',
                 'discovery.py', 'dashboard.html', 'VERSION')
 STATIC_RESOURCES = (
     'docs/CONFIGURATION.md', 'docs/DEPLOYMENT.md', 'docs/COMPATIBILITY.md', 'docs/RELEASING.md',
+    'docs/QUICKSTART.zh-CN.md', '.github/FUNDING.yml',
     'skills/ai-ink-deploy/SKILL.md', 'skills/ai-ink-deploy/agents/openai.yaml',
     'docs/ci.example.yml', 'LICENSES/Go.txt',
     'tools/scan_public.py', 'tools/export_public.py', 'tools/build_release.py',

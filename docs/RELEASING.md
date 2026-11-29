@@ -29,3 +29,11 @@ python3 tools/build_release.py --go /path/to/go1.23/bin/go
 `ai-ink-dashboard-VERSION-macos.zip` 包含 Mac 服务源码和未配对的 Kindle ARM 客户端；旁边的 `.sha256` 校验压缩包，包内 `MANIFEST.json` 校验各文件。配对只在最终用户的 Mac 本地进行。勿上传 `.private` 下的设备包。
 
 记录本次验证的平台、仍未验证的设备和已知限制。只有在实际验证后才扩大设备兼容声明。当前旧内核客户端依赖 Go 1.23.x；升级工具链之前，需要验证目标 Kindle 内核能否运行新二进制。
+
+## 维护捐赠入口
+
+README 的“欢迎捐赠”与 `.github/FUNDING.yml` 的 Sponsor 入口统一指向 `SUPPORT.md`，目前该页明确标为收款渠道未开通，不使用虚构的收款账号或占位付款链接。
+
+维护者开通渠道后，在 `SUPPORT.md` 填入自己确认可公开的赞助主页链接，并同步更新 README 中的渠道状态。需要让 GitHub 直接展示平台时，可按[官方说明](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository)设置 `github`、`ko_fi` 或 `custom`；仅填写已开通、已核对的账号。
+
+公开收款码前检查图片和收款页面展示的个人信息，不上传身份证、银行卡资料、支付后台截图或登录凭据。Fork 本项目时，应将捐赠页和 FUNDING 中的仓库地址、收款链接改为维护者自己的信息。
