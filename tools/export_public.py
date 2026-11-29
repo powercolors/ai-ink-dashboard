@@ -18,6 +18,9 @@ STATIC_RESOURCES = (
     'skills/ai-ink-deploy/SKILL.md', 'skills/ai-ink-deploy/agents/openai.yaml',
     'docs/ci.example.yml', 'LICENSES/Go.txt',
     'tools/scan_public.py', 'tools/export_public.py', 'tools/build_release.py',
+    'tools/create_promo_assets.py',
+    'diagram/ai-ink-dashboard/kindle-interface.svg', 'diagram/ai-ink-dashboard/kindle-interface.png',
+    'diagram/ai-ink-dashboard/mac-kindle-link.svg', 'diagram/ai-ink-dashboard/mac-kindle-link.png',
 )
 
 
