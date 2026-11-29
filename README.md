@@ -2,6 +2,8 @@
 
 **AI 墨水屏任务看板** · [中文使用说明](docs/QUICKSTART.zh-CN.md) · [配置参考](docs/CONFIGURATION.md) · [欢迎捐赠](SUPPORT.md)
 
+作者与维护者：**LeMay**。
+
 把 Kindle 变成 Codex／ZCode 的桌面任务与额度显示器。项目分为 **Mac 服务端** 和 **Kindle 本机客户端**，所有部署环境参数由用户配置，支持通过 AI 工具部署。
 
 ![Mac 与 Kindle 联动：任务在 Mac 上执行，状态、额度与重置卡余额在 Kindle 上显示，变化时闪光与反白提醒](diagram/ai-ink-dashboard/mac-kindle-link.png)
@@ -125,7 +127,7 @@ python3 tools/scan_public.py /path/to/new-public-directory
 
 ## 欢迎捐赠
 
-如果这个工具让你的闲置 Kindle 派上了用场，也帮你少切换了几个窗口，欢迎请作者喝杯咖啡，支持后续维护和设备适配。
+如果这个工具让你的闲置 Kindle 派上了用场，也帮你少切换了几个窗口，欢迎请 **LeMay** 喝杯咖啡，支持后续维护和设备适配。
 
 **[查看捐赠说明与收款渠道 →](SUPPORT.md)**
 

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Name: AI Dashboard
-# Author: Local Codex and ZCode display
+# Author: LeMay
 STATE=/mnt/us/ai-dashboard
 APP=com.local.aistatus
 TARGET=/var/local/mesquite/$APP

@@ -85,7 +85,7 @@ def svg(width, height, title, description, body, dark=False):
 
 
 def interface_figure():
-    body = text(100, 84, 'AI INK DASHBOARD', 22, '#526174', 600)
+    body = text(100, 84, 'AI INK DASHBOARD · by LeMay', 22, '#526174', 600)
     body += text(100, 157, '一眼看到 Agent 的进展', 52, '#152033', 700)
     body += text(100, 205, '任务状态 · 运行时长 · 剩余额度 · 重置卡余额', 26, '#526174')
     body += kindle(140, 260)
@@ -114,7 +114,7 @@ def laptop():
 
 
 def linkage_figure():
-    body = text(80, 66, 'AI INK DASHBOARD  /  MAC × KINDLE', 20, '#94a3b8', 600)
+    body = text(80, 66, 'AI INK DASHBOARD  /  MAC × KINDLE · by LeMay', 20, '#94a3b8', 600)
     body += text(80, 142, '让闲置 Kindle，成为 Agent 状态屏', 49, '#f8fafc', 700)
     body += text(80, 193, '任务在 Mac 上运行，进展在墨水屏上持续可见。', 26, '#cbd5e1')
     # Network region and connectors are drawn before opaque device/service boxes.

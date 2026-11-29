@@ -2,7 +2,7 @@
 
 [返回项目首页](../README.md) · [配置参考](CONFIGURATION.md) · [欢迎捐赠](../SUPPORT.md)
 
-AI Ink Dashboard（AI 墨水屏任务看板）把闲置 Kindle 变成桌面的 Agent 状态屏。Mac 负责收集 Codex／ZCode 的任务和用量信息，Kindle 负责显示；不必一直切回应用窗口查看任务是否完成。
+AI Ink Dashboard（AI 墨水屏任务看板）由 **LeMay** 维护，把闲置 Kindle 变成桌面的 Agent 状态屏。Mac 负责收集 Codex／ZCode 的任务和用量信息，Kindle 负责显示；不必一直切回应用窗口查看任务是否完成。
 
 ## 能看什么
 
