@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "mac": {
+    "listen_host": "0.0.0.0",
+    "http_port": 8787,
+    "discovery_port": 8789,
+    "quota_interval_seconds": 120,
+    "task_interval_seconds": 10,
+    "codex_executable": null,
+    "codex_home": "~/.codex",
+    "zcode_home": "~/.zcode",
+    "enabled_sources": [
+      "codex",
+      "zcode"
+    ],
+    "zcode_account_queries": false,
+    "timezone": "local",
+    "show_task_titles": false,
+    "runtime_dir": "~/Library/Application Support/AIInkDashboard",
+    "logs_dir": "~/Library/Logs/AIInkDashboard",
+    "launch_agent_prefix": "com.local.ai-ink-dashboard"
+  },
+  "kindle": {
+    "profile": "pw3",
+    "server_host": "",
+    "font_scale": 100,
+    "orientation": "U",
+    "active_poll_seconds": 20,
+    "idle_poll_seconds": 120,
+    "prevent_sleep": true,
+    "frontlight_enabled": true,
+    "frontlight_max_level": 24,
+    "attention": {
+      "enabled": true,
+      "blinkIntervalSeconds": 1,
+      "blinkCount": 5,
+      "steadySeconds": 60,
+      "regionFlashSeconds": 5
+    }
+  }
+}

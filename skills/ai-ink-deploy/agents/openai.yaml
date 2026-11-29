@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Ink Dashboard 部署"
+  short_description: "配置和部署 Mac 服务端与 Kindle 客户端，保留配对并验证实际连接"
+  default_prompt: "使用 $ai-ink-deploy 为我配置和部署 Mac 服务端与 Kindle 客户端。"

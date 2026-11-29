@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 任务与额度</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#000;font-family:Arial,"Helvetica Neue",sans-serif;font-size:18px;line-height:1.35}.page{max-width:1000px;padding:18px 22px;margin:auto}h1{font-size:30px;margin:0}header{border-bottom:3px solid #000;padding-bottom:10px}.subtitle{margin-top:4px;font-size:16px}.card{border-bottom:2px solid #000;padding:14px 0}.label{font-size:21px;font-weight:bold}.value{font-size:48px;line-height:1.15;font-weight:bold;letter-spacing:-1px}.unit{font-size:21px;letter-spacing:0}.bar{height:13px;border:2px solid #000;margin:6px 0 9px}.fill{height:100%;background:#000}.countdown{font-size:23px;font-weight:bold}.detail{font-size:16px;margin-top:4px}.warning{border:3px solid #000;padding:8px;margin:12px 0;font-size:18px;font-weight:bold}.footer{font-size:15px;margin:12px 0}.button{background:#fff;color:#000;border:2px solid #000;border-radius:0;padding:7px 16px;font-size:17px}.empty{padding:16px 0;font-size:20px}.expiry{margin:5px 0}.small{font-size:14px}.boards{table-layout:fixed;border-collapse:collapse;width:100%;margin-top:12px;border-bottom:2px solid #000}.boards td{width:50%;vertical-align:top;padding:0 10px 10px 0}.boards td+td{border-left:2px solid #000;padding-left:12px;padding-right:0}.board-name{font-size:24px;font-weight:bold}.board-tab{background:white;color:black;border:2px solid black;border-radius:0;padding:5px 18px;cursor:pointer}.board-tab.selected{background:black;color:white}.board-summary{font-size:15px;margin:4px 0 8px}.task{border-top:1px solid #000;padding:8px 0}.task-active{background:#000;color:#fff;padding:10px 12px}.task-active .task-title{font-weight:bold}.task-active .task-status{border-color:#fff;background:#000;color:#fff}.task-title{font-size:18px;max-height:49px;overflow:hidden;word-wrap:break-word}.task-status{display:inline-block;border:1px solid #000;font-size:14px;padding:1px 5px;margin:5px 0 0}.task-running{background:#000;color:#fff;font-weight:bold}.task-time{font-size:13px;margin-top:4px}.source-note{font-size:13px;margin-top:8px}.quota-left{display:inline-block;vertical-align:top;width:32%}.quota-right{display:inline-block;vertical-align:top;width:66%;padding:5px 0 0 10px}
+</style>
+</head>
+<body><div class="page">
+<header><h1>AI 任务与额度</h1><div class="subtitle" id="clock">正在连接 Mac…</div></header>
+<table class="boards"><tr><td id="codexTasks"><div class="board-name">CODEX</div><p>正在读取任务…</p></td><td id="zcodeTasks"><div class="board-name">ZCODE</div><p>正在读取任务…</p></td></tr></table>
+<div class="source-note" id="tasksUpdated">任务状态来自本机应用记录</div>
+<div class="warning" id="warning" style="display:none"></div>
+<div id="windows"><div class="empty">正在读取额度…</div></div>
+<table class="boards"><tr><td data-alert-region="codex:resets"><div class="label">Codex 重置卡</div><div class="value"><span id="resetCount">—</span><span class="unit"> 张</span></div><div id="expiries" class="detail">等待数据</div></td><td data-alert-region="zcode:resets"><div class="label">ZCode 重置卡</div><div id="zcodeResets" class="detail">等待数据</div><button id="zcodeRetry" class="button" style="display:none;margin-top:8px" onclick="retryZcode()">重试读取</button></td></tr></table>
+<div class="footer" id="updated">尚未获取数据</div>
+<button class="button" onclick="fetchData()">刷新页面数据</button>
+<p class="small">任务活跃时 20 秒、空闲时 2 分钟更新 · 点击应用名称切换周额度</p>
+</div>
+<script>
+(function(){
+'use strict';
+var data=null,offset=0,networkFailed=false,busy=false,lastSuccess=0,lastBoards='',lastQuota='',lastReset='',lastZcode='',fetchTimer=null,selectedProvider='codex';
+var lastWeeklies={codex:null,zcode:null};
+try{selectedProvider=localStorage.getItem('quotaProvider')==='zcode'?'zcode':'codex';}catch(ignore){}
+function el(id){return document.getElementById(id);}
+function now(){return Math.floor(new Date().getTime()/1000)+offset;}
+function pad(n){return n<10?'0'+n:String(n);}
+function dateText(t){var d=new Date((t+(data&&Number(data.timezoneOffsetSeconds)||0))*1000);return (d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日 '+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes());}
+function remaining(t){var seconds=Math.max(0,t-now()),m=Math.ceil(seconds/60),days=Math.floor(m/1440);m=m%1440;var hours=Math.floor(m/60),minutes=m%60;return(days?days+'天 ':'')+(hours?hours+'小时 ':'')+minutes+'分钟';}
+function textNode(tag,text,cls){var n=document.createElement(tag);n.appendChild(document.createTextNode(text));if(cls)n.className=cls;return n;}
+function setText(n,text){if(!n||(n.textContent||n.innerText||'')===text)return;n.innerHTML='';n.appendChild(document.createTextNode(text));}
+function boardView(b){return b?{available:b.available,tasks:b.tasks,counts:b.counts,total:b.total}:null;}
+function providerQuota(name){return name==='codex'?{available:!data||data.codexQuotaAvailable!==false,windows:data&&data.windows,updatedAt:data&&data.updatedAt,error:data&&data.error,stale:data&&data.stale}:(data&&data.zcodeQuota||{available:false,windows:[]});}
+function weeklyWindows(quota){var result=[],windows=quota.windows||[];for(var i=0;i<windows.length;i++){if(windows[i].windowDurationMins===10080||windows[i].label==='每周额度')result.push(windows[i]);}return result;}
+function updateWeeklySummaries(){var names=['codex','zcode'];for(var i=0;i<names.length;i++){var name=names[i],quota=providerQuota(name),windows=weeklyWindows(quota);for(var j=0;j<windows.length;j++){var value=windows[j].remaining;if(typeof value==='number'&&isFinite(value)&&value>=0&&value<=100){lastWeeklies[name]={remaining:value,updatedAt:quota.updatedAt};break;}}}}
+function renderTaskHeaders(boards){var names=['codex','zcode'],anyOld=false;for(var i=0;i<names.length;i++){var name=names[i],tab=el(name+'Tasks').getElementsByTagName('button')[0],last=lastWeeklies[name],quota=providerQuota(name),old=!!last&&(!data||networkFailed||quota.available===false||quota.error||quota.stale||!last.updatedAt||now()-last.updatedAt>300);if(!tab)continue;setText(tab,name.toUpperCase()+' '+(last?last.remaining+'%'+(old?'*':''):'—'));tab.setAttribute('title','每周剩余额度'+(last?'：'+last.remaining+'% · 上次查询 '+dateText(last.updatedAt)+(old?' · 待更新':''):'：尚未获取'));anyOld=anyOld||old;}
+ setText(el('tasksUpdated'),(boards?'任务记录读取：'+dateText(boards.checkedAt)+' · 每栏显示 3 项':'任务状态暂不可用')+(anyOld?' · * 周额度为上次查询值':''));}
+function runningDuration(start,approximate){var elapsed=Math.max(0,Math.floor((now()-start)/60)),days=Math.floor(elapsed/1440),hours=Math.floor(elapsed%1440/60),minutes=elapsed%60;if(!elapsed)return approximate?'≈0分':'<1分';return(approximate?'≈':'')+(days?days+'天':'')+(hours?hours+'小时':'')+(minutes||!hours&&!days?minutes+'分':'');}
+function updateRunningDurations(){var badges=document.querySelectorAll('.task-status.task-running');for(var i=0;i<badges.length;i++){var badge=badges[i],start=Number(badge.getAttribute('data-started-at'));setText(badge,'运行中 · '+(start>0&&isFinite(start)?runningDuration(start,badge.getAttribute('data-duration-approximate')==='1'):'时长未知'));}}
+function activeTasks(){var boards=data&&data.taskBoards,names=['codex','zcode'],i,c;if(!boards)return true;for(i=0;i<names.length;i++){if(!boards[names[i]]||!boards[names[i]].available)return true;c=boards[names[i]].counts;if((c.running||0)+(c.waiting||0)+(c.queued||0)>0)return true;}return false;}
+function scheduleFetch(){clearTimeout(fetchTimer);fetchTimer=setTimeout(fetchData,networkFailed&&data?120000:20000);}
+window.selectProvider=function(name){selectedProvider=name;try{localStorage.setItem('quotaProvider',name);}catch(ignore){}render();};
+function renderTasks(boards){
+ var fingerprint=JSON.stringify([selectedProvider,boardView(boards&&boards.codex),boardView(boards&&boards.zcode)]);if(fingerprint===lastBoards){renderTaskHeaders(boards);updateRunningDurations();return;}lastBoards=fingerprint;
+ var names=['codex','zcode'],labels={running:'运行中',completed:'本轮完成',failed:'失败',interrupted:'已中断',waiting:'等待操作',queued:'排队中',paused:'已暂停',idle:'空闲',unknown:'状态未知',unconfirmed:'旧运行记录，待核实'};
+ for(var n=0;n<names.length;n++){
+  var name=names[n],container=el(name+'Tasks'),b=boards&&boards[name];container.innerHTML='';var tab=textNode('button',name.toUpperCase(),'board-name board-tab'+(name===selectedProvider?' selected':''));tab.setAttribute('data-alert-region',name+':quota');tab.setAttribute('aria-pressed',name===selectedProvider?'true':'false');tab.onclick=(function(provider){return function(){selectProvider(provider);};}(name));container.appendChild(tab);
+  if(b&&b.enabled===false){container.appendChild(textNode('div','未启用','board-summary'));continue;}
+  if(!b||!b.available){container.appendChild(textNode('div','未连接任务记录','board-summary'));continue;}
+  var c=b.counts,active=(c.running||0)+(c.waiting||0)+(c.queued||0);
+  var summary=textNode('div','进行中 '+active+' · 共 '+b.total+' 项','board-summary');summary.setAttribute('data-alert-region',name+':summary');container.appendChild(summary);
+  if(!b.tasks.length)container.appendChild(textNode('div','暂无任务','task'));
+  for(var i=0;i<b.tasks.length;i++){
+   var task=b.tasks[i],row=textNode('div','','task'+(task.status==='running'?' task-active':''));row.setAttribute('data-alert-region',name+':task:'+task.title);row.appendChild(textNode('div',task.title,'task-title'));
+   var badge=textNode('span',labels[task.status]||'状态未知','task-status'+(task.status==='running'?' task-running':''));if(task.status==='running'&&task.startedAt){badge.setAttribute('data-started-at',String(task.startedAt));badge.setAttribute('data-duration-approximate',task.durationApproximate?'1':'0');}row.appendChild(badge);
+   if(task.updatedAt){row.appendChild(textNode('div',dateText(task.updatedAt)+(task.status==='running'&&now()-task.updatedAt>3600?' · 旧运行记录，请核实':''),'task-time'));}
+   container.appendChild(row);
+  }
+ }
+ renderTaskHeaders(boards);updateRunningDurations();
+}
+function render(){
+ var clockDate=new Date((now()+(data&&Number(data.timezoneOffsetSeconds)||0))*1000);setText(el('clock'),pad(clockDate.getUTCMonth()+1)+'-'+pad(clockDate.getUTCDate())+' '+pad(clockDate.getUTCHours())+':'+pad(clockDate.getUTCMinutes()));
+ if(!data){renderTasks(null);el('warning').style.display=networkFailed?'block':'none';setText(el('warning'),networkFailed?'无法连接 Mac，正在重新连接…':'');return;}
+ updateWeeklySummaries();
+ renderTasks(data.taskBoards);
+ var zr=data.zcodeResets,zbox=el('zcodeResets'),zFingerprint=JSON.stringify(zr);if(zFingerprint!==lastZcode){lastZcode=zFingerprint;zbox.innerHTML='';
+ el('zcodeRetry').style.display=zr&&!zr.available&&zr.error!=='loading'?'inline-block':'none';
+ if(zr&&zr.available){
+  for(var zi=0;zi<zr.groups.length;zi++){var group=zr.groups[zi];zbox.appendChild(textNode('div',group.label+'：'+group.available+' 张','label'));if(group.expiries.length)zbox.appendChild(textNode('div','最近到期 '+dateText(group.expiries[0]),'expiry'));}
+  zbox.appendChild(textNode('div','更新 '+dateText(zr.updatedAt),'task-time'));
+ }else{
+  var errors={loading:'正在查询…',keychain_permission_required:'未获取 · 需要 Mac 钥匙串授权',not_signed_in:'未获取 · 请在 ZCode 登录',unsupported_scope:'未获取 · 当前账号范围暂不支持',request_failed:'未获取 · 查询失败'};
+  zbox.appendChild(textNode('div',zr?(errors[zr.error]||'未获取 · 暂时无法读取'):'等待数据','detail'));
+ }
+ }
+ var quota=providerQuota(selectedProvider),weekly=weeklyWindows(quota);
+ var stale=quota.stale||!quota.updatedAt||now()-quota.updatedAt>300||new Date().getTime()-lastSuccess>(activeTasks()?60000:180000);
+ var warning=networkFailed?'无法连接 Mac，显示上次数据':quota.error?'额度查询失败，显示上次数据':stale?'数据已过期，请检查 Mac 连接':'';
+ el('warning').style.display=warning?'block':'none';el('warning').innerHTML='';el('warning').appendChild(document.createTextNode(warning));
+ var qFingerprint=JSON.stringify([selectedProvider,quota.available,weekly,Math.floor(now()/60)]);
+ if(qFingerprint!==lastQuota){lastQuota=qFingerprint;var container=el('windows');container.innerHTML='';
+ if(!weekly.length)container.appendChild(textNode('div',selectedProvider.toUpperCase()+(quota.available?' · 接口未提供每周额度':' · 暂未获取每周额度'),'empty'));
+ for(var i=0;i<weekly.length;i++){
+  var w=weekly[i],card=textNode('div','','card');card.setAttribute('data-alert-region',selectedProvider+':quota');card.appendChild(textNode('div',selectedProvider.toUpperCase()+' · 每周额度','label'));
+  var left=textNode('div','','quota-left'),right=textNode('div','','quota-right');
+  left.appendChild(textNode('div',w.remaining===null?'—':w.remaining+'%','value'));
+  var bar=textNode('div','','bar'),fill=textNode('div','','fill');fill.style.width=(w.remaining===null?0:w.remaining)+'%';bar.appendChild(fill);card.appendChild(bar);
+  if(w.resetsAt){right.appendChild(textNode('div',w.resetsAt>now()?'距离恢复 '+remaining(w.resetsAt):'已到恢复时间，等待更新','countdown'));right.appendChild(textNode('div',dateText(w.resetsAt)+' 恢复','detail'));}
+  else right.appendChild(textNode('div','恢复时间未提供','detail'));
+  card.appendChild(left);card.appendChild(right);
+  container.appendChild(card);
+ }
+ }
+ var rFingerprint=JSON.stringify([data.resets,Math.floor(now()/60)]);if(rFingerprint!==lastReset){lastReset=rFingerprint;var count=data.resets.available;el('resetCount').innerHTML='';el('resetCount').appendChild(document.createTextNode(count===null?'—':String(count)));
+ var ex=el('expiries');ex.innerHTML='';var shown=0;
+ for(var j=0;j<data.resets.expiries.length;j++){var t=data.resets.expiries[j];if(t<=now())continue;ex.appendChild(textNode('div',dateText(t)+' 到期 · 剩 '+remaining(t),'expiry'));shown++;if(shown>=3)break;}
+ if(!shown)ex.appendChild(document.createTextNode(count===0?'当前没有可用重置卡':count===null?'未获取到重置卡数据':'未提供有效到期明细'));
+ }
+ setText(el('updated'),quota.updatedAt?selectedProvider.toUpperCase()+' 数据更新：'+dateText(quota.updatedAt):'尚未获取额度数据');
+}
+window.fetchData=function(){
+ if(busy)return;busy=true;
+ var xhr=new XMLHttpRequest(),done=false;
+ function fail(){if(done)return;done=true;busy=false;networkFailed=true;render();scheduleFetch();}
+ xhr.open('GET','api?t='+new Date().getTime(),true);
+ xhr.timeout=12000;
+ xhr.onreadystatechange=function(){if(xhr.readyState!==4||done)return;if(xhr.status!==200){fail();return;}
+ try{var v=JSON.parse(xhr.responseText);if(!v.windows||!v.resets)throw new Error('data');data=v;offset=v.serverTime-Math.floor(new Date().getTime()/1000);networkFailed=false;lastSuccess=new Date().getTime();done=true;busy=false;render();scheduleFetch();}catch(e){fail();}};
+ xhr.onerror=fail;xhr.ontimeout=fail;xhr.send(null);
+};
+window.retryZcode=function(){var x=new XMLHttpRequest();x.open('POST','zcode-retry',true);x.send(null);};
+fetchData();setInterval(render,60000);
+}());
+</script></body></html>
