@@ -1,6 +1,6 @@
 #!/bin/sh
 # Name: AI Dashboard
-# Author: LeMay
+# Author: C.LeMay
 STATE=/mnt/us/ai-dashboard
 APP=com.local.aistatus
 TARGET=/var/local/mesquite/$APP
